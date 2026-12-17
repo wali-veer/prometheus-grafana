@@ -1,0 +1,157 @@
+PS D:\GitHub\Observability\prometheus-grafana> docker run -d --name prometheus -p 9090:9090 prom/prometheus
+Unable to find image 'prom/prometheus:latest' locally
+latest: Pulling from prom/prometheus
+6fa09a2d8ed2: Pull complete
+40a98125ba83: Pull complete
+cba082523f98: Pull complete
+9eca71c0f77f: Pull complete
+bd967acb2cc4: Pull complete
+1af5edfc63ab: Pull complete
+ae21cfdeed2e: Pull complete
+6bbab6c6ff5b: Pull complete
+7d12e10ee59f: Pull complete
+aeb0a9862d3f: Download complete
+Digest: sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c
+Status: Downloaded newer image for prom/prometheus:latest
+90aa3408f85feb50de37eb9448d1cac33e65f1ca074ecae412342748f9f40e1b
+
+ docker run -d --name prometheus -p 9090:9090 -v $(pwd)/prometheus.yaml:/etc/prometheus/prometheus.yaml prom/prometheus
+--------------------------
+
+PS D:\GitHub\Observability\prometheus-grafana> docker ps
+CONTAINER ID   IMAGE             COMMAND                  CREATED          STATUS          PORTS                                         NAMES
+90aa3408f85f   prom/prometheus   "/bin/prometheus --c…"   43 seconds ago   Up 42 seconds   0.0.0.0:9090->9090/tcp, [::]:9090->9090/tcp   prometheus
+
+--------------------------
+
+PS D:\GitHub\Observability\prometheus-grafana> docker ps
+CONTAINER ID   IMAGE             COMMAND                  CREATED             STATUS             PORTS                                         NAMES
+0f56c6083a91   grafana/grafana   "/run.sh"                56 seconds ago      Up 55 seconds      0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp   grafana
+90aa3408f85f   prom/prometheus   "/bin/prometheus --c…"   About an hour ago   Up About an hour   0.0.0.0:9090->9090/tcp, [::]:9090->9090/tcp   prometheus
+
+--------------------------
+
+Data Source of prometheus in Grafana datasource connection 
+http://host.docker.internal:9090
+
+PS D:\GitHub\Observability\prometheus-grafana> docker network inspect bridge --format "{{(index .IPAM.Config 0).Gateway}}"
+172.17.0.1
+
+----------------------
+
+Metrics 
+- Counter (Ex - prometheus_http_requests_total)
+- Gauge  (Ex - go_goroutines , prometheus_tsdb_head_series)
+- Histogram (Ex - prometheus_http_request_duration_seconds_bucket)
+- Summary 
+
+----------------------
+
+Labels 
+
+----------------------
+prometheus_http_requests_total{handler=~"/api.*"}
+
+prometheus_http_requests_total{code!="200"}
+
+rate(prometheus_http_requests_total[5m])
+
+rate(prometheus_http_requests_total[1m])  *  60   <== Per min rate
+
+prometheus_http_requests_total offset 5m  <=== 
+
+increase(prometheus_http_requests_total[5m])
+
+prometheus_http_requests_total{app="prometheus", code="200", handler="/metrics", instance="localhost:9090", job="prometheus"} - prometheus_http_requests_total{app="prometheus", code="200", handler="/metrics", instance="localhost:9090", job="prometheus"} offset 5m   <=== difference in last 5 mins
+
+sum(rate(prometheus_http_requests_total[5m]))
+
+avg(rate(prometheus_http_requests_total[5m]))
+
+max(rate(prometheus_http_requests_total[5m]))
+
+count(prometheus_http_requests_total)
+
+sum by(handler) (rate(prometheus_http_requests_total[5m])) 
+
+sum by(handler, code) (rate(prometheus_http_requests_total[5m])) 
+
+sum without(instance) (rate(prometheus_http_requests_total[5m])) 
+
+sum without(instance, app, job, handler) (rate(prometheus_http_requests_total[5m])) 
+
+sum(rate(prometheus_http_requests_total{code!="2.."}[5m])) / sum(rate(prometheus_http_requests_total[5m])) *100
+
+sum(rate(prometheus_http_requests_total{code!="200"}[5m])) / sum(rate(prometheus_http_requests_total[5m])) *100
+
+topk(3, rate(prometheus_http_requests_total[5m]))
+
+----------------------
+rate(prometheus_http_requests_total{code="200",handler="/metrics"}[5m])
+
+Step1:
+prometheus_http_requests_total{code="200",handler="/metrics"}[5m]
+856 @ 1797410738.374
+857 @ 1797410753.374
+858 @ 1797410768.372
+859 @ 1797410783.372
+860 @ 1797410798.369
+861 @ 1797410813.37
+862 @ 1797410828.368
+863 @ 1797410843.368
+864 @ 1797410858.366
+865 @ 1797410873.365
+866 @ 1797410888.363
+867 @ 1797410903.363
+868 @ 1797410918.361
+869 @ 1797410933.361
+870 @ 1797410948.357
+871 @ 1797410963.357
+872 @ 1797410978.356
+873 @ 1797410993.355
+874 @ 1797411008.353
+875 @ 1797411023.353
+
+Step2:
+rate(prometheus_http_requests_total{code="200",handler="/metrics"}[5m])
+(875-856)/((20-1)*scrape interval 15)
+0.066667
+
+------------
+
+topk(3, rate(prometheus_http_requests_total[5m]))
+
+---------------
+
+npm install express prom-client
+
+---------------
+
+Kill process using a PORT
+
+# Find the PID on port 3001
+Get-NetTCPConnection -LocalPort 3001 | Select-Object LocalAddress, LocalPort, State, OwningProcess
+
+# Force stop the process (replace <PID> with the OwningProcess number)
+Stop-Process -Id <PID> -Force
+
+----------------
+
+docker run -d --name node-exporter -p 9100:9100 prom/node-exporter
+
+docker logs prometheus
+
+----------------
+
+rate(node_cpu_seconds_total{mode="idle"}[1m])
+
+rate(node_cpu_seconds_total{mode!="idle"}[1m])
+
+100 - (avg by(instance) (rate (node_cpu_seconds_total{mode="idle"}[5m])) * 100)
+
+node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes * 100
+
+
+
+----------------------
+
