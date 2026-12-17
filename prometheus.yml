@@ -6,10 +6,21 @@ scrape_configs:
     static_configs:
       - targets: ['localhost:9090']
 
-  - job_name: 'app'
-    static_configs:
-      - targets: ['host.docker.internal:3001']
+  - job_name: 'services'
+    file_sd_configs:
+      - files:
+          - '/etc/prometheus/targets.json'
+        refresh_interval: 30s
 
-  - job_name: 'node_exporter'
-    static_configs:
-      - targets: ['host.docker.internal:9100']
+
+#   - job_name: 'app'
+#     static_configs:
+#       - targets: ['host.docker.internal:3001']
+
+#   - job_name: 'node_exporter'
+#     static_configs:
+#       - targets: ['host.docker.internal:9100']
+
+#   - job_name: 'c-adviser'
+#     static_configs:
+#       - targets: ['host.docker.internal:8080']

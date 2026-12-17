@@ -151,7 +151,38 @@ rate(node_cpu_seconds_total{mode!="idle"}[1m])
 
 node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes * 100
 
-
+100 - ( (node_filesystem_avail_bytes / node_filesystem_size_bytes) * 100)
 
 ----------------------
 
+C-Advisary
+
+docker run -d \
+  --name=cadvisor \
+  --volume=/:/rootfs:ro \
+  --volume=/var/run:/var/run:ro \
+  --volume=/sys:/sys:ro \
+  --volume=/var/lib/docker/:/var/lib/docker:ro \
+  --volume=/dev/disk/:/dev/disk:ro \
+  --publish=8080:8080 \
+  --privileged \
+  --device=/dev/kmsg \
+  --restart=unless-stopped \
+  ghcr.io/google/cadvisor:latest
+
+
+  docker run -d --name=cadvisor -v /:/rootfs:ro -v /var/run:/var/run:ro -v /sys:/sys:ro -v /var/lib/docker/:/var/lib/docker:ro -v /dev/disk/:/dev/disk:ro -p 8080:8080 --privileged --device=/dev/kmsg --restart=unless-stopped ghcr.io/google/cadvisor:latest
+
+rate(container_cpu_system_seconds_total{name="node-exporter"}[1m])
+sum by(name) (rate(container_cpu_system_seconds_total{name!=""}[1m]))
+sum by(name) (rate(container_memory_usage_bytes{name!=""}[1m]))
+sum by(name) (rate(container_network_receive_bytes_total{name!=""}[1m]))
+sum by(name) (rate(container_network_transmit_bytes_total{name!=""}[1m]))
+----------------------
+
+docker run -d --name prometheus -p 9090:9090 -v ${PWD}/prometheus.yml:/etc/prometheus/prometheus.yml -v ${PWD}/targets.json:/etc/prometheus/targets.json prom/prometheus
+
+PS D:\GitHub\Observability\prometheus-grafana> docker exec -it prometheus /bin/sh
+/prometheus $
+
+--------------------- 

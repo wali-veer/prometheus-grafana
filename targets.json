@@ -1,0 +1,30 @@
+[
+    {
+        "targets": ["host.docker.internal:9100"],
+        "labels": {
+            "job": "node_exporter",
+            "env": "local"
+        }
+    },
+    {
+        "targets": ["host.docker.internal:8080"],
+        "labels": {
+            "job": "c-adviser",
+            "env": "local"
+        }
+    },
+    {
+        "targets": ["host.docker.internal:3001"],
+        "labels": {
+            "job": "app",
+            "env": "local"
+        }
+    },
+    {
+        "targets": ["host.docker.internal:3002"],
+        "labels": {
+            "job": "dummyapp",
+            "env": "local"
+        }
+    }
+]
